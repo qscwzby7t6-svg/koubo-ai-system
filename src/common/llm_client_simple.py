@@ -34,6 +34,20 @@ class SimpleLLMClient:
         if not self.api_key:
             raise ValueError(f"{self.provider.upper()}_API_KEY未设置")
         
+        # 🔥 关键修复：检查输入长度，防止API报错
+        total_input_length = len(system_prompt) + len(user_prompt)
+        MAX_INPUT_LENGTH = 16000  # DeepSeek安全限制
+        
+        if total_input_length > MAX_INPUT_LENGTH:
+            logger.warning(f"输入过长: {total_input_length}字符 > {MAX_INPUT_LENGTH}限制")
+            logger.warning("建议：1. 缩短输入文本 2. 分段处理 3. 精简原文")
+            
+            # 自动截断用户提示（保留系统提示完整）
+            if len(user_prompt) > MAX_INPUT_LENGTH - len(system_prompt):
+                max_user_length = MAX_INPUT_LENGTH - len(system_prompt) - 100
+                user_prompt = user_prompt[:max_user_length] + "...（文本过长已截断）"
+                logger.info(f"用户提示已自动截断至{len(user_prompt)}字符")
+        
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",

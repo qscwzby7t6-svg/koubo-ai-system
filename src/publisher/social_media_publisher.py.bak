@@ -1,0 +1,690 @@
+"""社交媒体发布系统 - 半自动发布到各大平台"""
+
+import os
+import json
+import time
+import base64
+import hashlib
+from pathlib import Path
+from datetime import datetime, timedelta
+from typing import Optional, List, Dict, Any
+
+import requests
+from loguru import logger
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.action_chains import ActionChains
+
+
+class SocialMediaPublisher:
+    """社交媒体半自动发布系统"""
+    
+    def __init__(self, headless: bool = False, selenium_path: Optional[str] = None):
+        """
+        初始化发布系统
+        
+        Args:
+            headless: 是否使用无头模式
+            selenium_path: Selenium驱动路径
+        """
+        self.headless = headless
+        self.driver = None
+        
+        # 平台配置
+        self.platform_configs = {
+            "douyin": {
+                "name": "抖音",
+                "upload_page": "https://creator.douyin.com/",
+                "manual_only": True,  # 抖音只能手动发布
+                "max_video_size": 256 * 1024 * 1024,  # 256MB
+                "supported_formats": [".mp4", ".mov"],
+                "recommended_duration": (15, 300),  # 15秒到5分钟
+                "aspect_ratio": "9:16",  # 竖屏
+            },
+            "bilibili": {
+                "name": "哔哩哔哩",
+                "upload_page": "https://member.bilibili.com/studio/upload.html",
+                "manual_only": True,
+                "max_video_size": 2 * 1024 * 1024 * 1024,  # 2GB
+                "supported_formats": [".mp4", ".flv", ".avi"],
+                "recommended_duration": (10, 600),
+                "aspect_ratio": "16:9",  # 横屏
+            },
+            "xiaohongshu": {
+                "name": "小红书",
+                "upload_page": "https://creator.xiaohongshu.com/",
+                "manual_only": True,
+                "max_video_size": 200 * 1024 * 1024,  # 200MB
+                "supported_formats": [".mp4", ".mov"],
+                "recommended_duration": (10, 300),
+                "aspect_ratio": "3:4",  # 竖屏
+            },
+            "wechat_video": {
+                "name": "微信视频号",
+                "upload_page": None,  # 仅限手机APP
+                "manual_only": True,
+                "max_video_size": 500 * 1024 * 1024,  # 500MB
+                "supported_formats": [".mp4", ".mov"],
+                "recommended_duration": (10, 600),
+                "aspect_ratio": "多种",
+            },
+            "kuaishou": {
+                "name": "快手",
+                "upload_page": "https://cp.kuaishou.com/",
+                "manual_only": True,
+                "max_video_size": 500 * 1024 * 1024,
+                "supported_formats": [".mp4", ".mov"],
+                "recommended_duration": (10, 300),
+                "aspect_ratio": "9:16",
+            }
+        }
+        
+        logger.info("社交媒体发布系统初始化完成")
+    
+    def init_driver(self):
+        """初始化Selenium驱动"""
+        try:
+            from selenium import webdriver
+            from selenium.webdriver.chrome.options import Options
+            
+            chrome_options = Options()
+            
+            if self.headless:
+                chrome_options.add_argument("--headless")
+            
+            # 基础配置
+            chrome_options.add_argument("--no-sandbox")
+            chrome_options.add_argument("--disable-dev-shm-usage")
+            chrome_options.add_argument("--disable-gpu")
+            chrome_options.add_argument("--window-size=1920,1080")
+            chrome_options.add_argument("--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+            
+            # 禁用自动化特征检测
+            chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
+            chrome_options.add_experimental_option('useAutomationExtension', False)
+            
+            self.driver = webdriver.Chrome(options=chrome_options)
+            
+            # 执行脚本隐藏自动化特征
+            self.driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+            
+            logger.success("Selenium驱动初始化成功")
+            
+        except Exception as e:
+            logger.error(f"初始化Selenium驱动失败: {e}")
+            self.driver = None
+    
+    def close_driver(self):
+        """关闭Selenium驱动"""
+        if self.driver:
+            try:
+                self.driver.quit()
+                logger.info("Selenium驱动已关闭")
+            except:
+                pass
+            finally:
+                self.driver = None
+    
+    def prepare_publish_package(
+        self,
+        video_path: str,
+        title: str,
+        description: str,
+        tags: List[str] = None,
+        platforms: List[str] = None,
+        output_dir: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        准备发布包
+        
+        Args:
+            video_path: 视频文件路径
+            title: 视频标题
+            description: 视频描述
+            tags: 话题标签
+            platforms: 目标平台列表
+            output_dir: 输出目录
+            
+        Returns:
+            发布包信息
+        """
+        try:
+            video_path = Path(video_path)
+            if not video_path.exists():
+                return {
+                    "success": False,
+                    "error": f"视频文件不存在: {video_path}"
+                }
+            
+            # 默认平台
+            platforms = platforms or ["douyin", "bilibili", "xiaohongshu"]
+            tags = tags or []
+            
+            # 创建输出目录
+            if not output_dir:
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                output_dir = Path(video_path.parent) / f"publish_package_{timestamp}"
+            
+            output_dir = Path(output_dir)
+            output_dir.mkdir(parents=True, exist_ok=True)
+            
+            # 复制视频到发布目录
+            publish_video_path = output_dir / video_path.name
+            import shutil
+            shutil.copy2(video_path, publish_video_path)
+            
+            # 生成各平台的发布指南
+            platform_guides = {}
+            for platform in platforms:
+                if platform in self.platform_configs:
+                    platform_guides[platform] = self._generate_platform_guide(
+                        platform,
+                        str(publish_video_path),
+                        title,
+                        description,
+                        tags
+                    )
+                else:
+                    logger.warning(f"不支持的平台: {platform}")
+            
+            # 创建元数据文件
+            metadata = {
+                "created_at": datetime.now().isoformat(),
+                "video_info": {
+                    "path": str(publish_video_path),
+                    "size": publish_video_path.stat().st_size,
+                    "name": publish_video_path.name,
+                    "title": title,
+                    "description": description,
+                    "tags": tags
+                },
+                "platform_guides": platform_guides,
+                "quick_start": self._generate_quick_start_guide(platform_guides)
+            }
+            
+            # 保存发布包
+            metadata_path = output_dir / "publish_metadata.json"
+            with open(metadata_path, "w", encoding="utf-8") as f:
+                json.dump(metadata, f, ensure_ascii=False, indent=2)
+            
+            # 创建发布脚本
+            script_path = self._create_publish_script(output_dir, metadata)
+            
+            return {
+                "success": True,
+                "package_dir": str(output_dir),
+                "video_path": str(publish_video_path),
+                "metadata_path": str(metadata_path),
+                "script_path": str(script_path),
+                "platforms": list(platform_guides.keys()),
+                "total_platforms": len(platform_guides)
+            }
+            
+        except Exception as e:
+            logger.error(f"准备发布包失败: {e}")
+            return {
+                "success": False,
+                "error": str(e)
+            }
+    
+    def _generate_platform_guide(
+        self,
+        platform: str,
+        video_path: str,
+        title: str,
+        description: str,
+        tags: List[str]
+    ) -> Dict[str, Any]:
+        """生成平台发布指南"""
+        
+        config = self.platform_configs.get(platform, {})
+        platform_name = config.get("name", platform)
+        
+        guide = {
+            "platform": platform_name,
+            "video_path": video_path,
+            "preparation": [],
+            "upload_steps": [],
+            "optimization_tips": [],
+            "timing_suggestions": [],
+            "common_issues": []
+        }
+        
+        # 准备工作
+        guide["preparation"] = [
+            f"1. 确保已安装{platform_name}APP或访问网页版",
+            f"2. 登录{platform_name}账号",
+            f"3. 准备好视频文件: {Path(video_path).name}",
+            f"4. 准备标题: {title}",
+            f"5. 准备描述: {description[:100]}..."
+        ]
+        
+        # 上传步骤
+        if platform == "douyin":
+            guide["upload_steps"] = [
+                "1. 打开抖音APP或访问 creator.douyin.com",
+                "2. 点击发布按钮",
+                "3. 选择视频文件",
+                "4. 输入标题和描述",
+                f"5. 添加话题标签: {' '.join(['#' + tag for tag in tags])}",
+                "6. 选择封面（建议使用视频前3秒的精彩画面）",
+                "7. 设置发布范围（公开/好友可见等）",
+                "8. 点击发布按钮"
+            ]
+            guide["optimization_tips"] = [
+                "黄金3秒：视频前3秒必须吸引人",
+                "标题控制在20字以内",
+                "添加2-3个热门话题",
+                "发布时间：工作日18-22点，周末全天"
+            ]
+            
+        elif platform == "bilibili":
+            guide["upload_steps"] = [
+                "1. 访问 member.bilibili.com/studio",
+                "2. 点击投稿按钮",
+                "3. 上传视频文件",
+                "4. 填写标题、简介",
+                f"5. 添加标签: {', '.join(tags)}",
+                "6. 选择分区（建议：知识→科学技术）",
+                "7. 设置投稿类型（自制/转载）",
+                "8. 点击投稿按钮"
+            ]
+            guide["optimization_tips"] = [
+                "标题格式：【主题】+核心内容",
+                "简介详细说明视频内容",
+                "添加合适的封面图",
+                "选择正确的分区"
+            ]
+            
+        elif platform == "xiaohongshu":
+            guide["upload_steps"] = [
+                "1. 打开小红书APP",
+                "2. 点击底部中间的+号",
+                "3. 选择视频文件",
+                "4. 编辑视频（可选）",
+                "5. 输入标题和正文",
+                f"6. 添加话题标签: {' '.join(['#' + tag for tag in tags])}",
+                "7. 选择发布位置（可选）",
+                "8. 点击发布"
+            ]
+            guide["optimization_tips"] = [
+                "封面图要精美",
+                "标题要吸引人",
+                "正文要有价值内容",
+                "添加合适的话题标签"
+            ]
+        
+        # 发布时间建议
+        guide["timing_suggestions"] = self._get_timing_suggestions(platform)
+        
+        # 常见问题
+        guide["common_issues"] = self._get_common_issues(platform)
+        
+        return guide
+    
+    def _get_timing_suggestions(self, platform: str) -> List[str]:
+        """获取发布时间建议"""
+        
+        suggestions = {
+            "douyin": [
+                "工作日：18:00-22:00",
+                "周末：10:00-14:00, 18:00-22:00",
+                "避开凌晨和上午工作时间"
+            ],
+            "bilibili": [
+                "工作日：19:00-23:00",
+                "周末：14:00-18:00",
+                "避开凌晨时段"
+            ],
+            "xiaohongshu": [
+                "工作日：12:00-14:00, 19:00-21:00",
+                "周末：10:00-12:00, 15:00-18:00"
+            ],
+            "wechat_video": [
+                "工作日：18:00-20:00",
+                "周末：10:00-12:00, 16:00-18:00"
+            ],
+            "kuaishou": [
+                "工作日：19:00-22:00",
+                "周末：全天候，重点在下午和晚上"
+            ]
+        }
+        
+        return suggestions.get(platform, ["根据目标受众活跃时间调整"])
+    
+    def _get_common_issues(self, platform: str) -> List[str]:
+        """获取常见问题"""
+        
+        issues = {
+            "douyin": [
+                "视频审核时间较长（1-12小时）",
+                "避免敏感词和违禁内容",
+                "封面图不能太暴露",
+                "版权音乐可能被下架"
+            ],
+            "bilibili": [
+                "视频需要转码，等待时间较长",
+                "标题不能有敏感词",
+                "需要选择正确的分区",
+                "未成年内容需要额外审核"
+            ],
+            "xiaohongshu": [
+                "正文不能有联系方式",
+                "避免广告内容",
+                "图片/视频质量要求高",
+                "话题标签要准确"
+            ]
+        }
+        
+        return issues.get(platform, ["请遵守平台规则和政策"])
+    
+    def _generate_quick_start_guide(self, platform_guides: Dict[str, Any]) -> Dict[str, Any]:
+        """生成快速开始指南"""
+        
+        platforms = list(platform_guides.keys())
+        
+        guide = {
+            "recommended_order": ["douyin", "bilibili", "xiaohongshu", "kuaishou", "wechat_video"],
+            "estimated_time": "约10-30分钟/平台",
+            "tools_needed": [
+                "电脑（用于B站网页版）",
+                "手机（用于抖音、小红书、快手、视频号）",
+                "稳定的网络连接"
+            ],
+            "batch_processing_tips": [
+                "建议一次处理1-2个平台",
+                "先在小平台测试，再发布到大平台",
+                "记录发布时间和效果",
+                "使用相同的标题和描述，保持一致性"
+            ]
+        }
+        
+        # 计算预计总时间
+        total_minutes = len(platforms) * 15  # 平均每个平台15分钟
+        guide["total_estimated_time"] = f"{total_minutes}分钟"
+        
+        return guide
+    
+    def _create_publish_script(self, output_dir: Path, metadata: Dict[str, Any]) -> Path:
+        """创建发布辅助脚本"""
+        
+        script_content = f'''#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+社交媒体发布辅助脚本
+生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+"""
+
+import os
+import json
+import sys
+from pathlib import Path
+
+def load_metadata():
+    """加载发布元数据"""
+    metadata_path = Path(__file__).parent / "publish_metadata.json"
+    with open(metadata_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def show_platform_guide(metadata, platform):
+    """显示平台发布指南"""
+    if platform in metadata["platform_guides"]:
+        guide = metadata["platform_guides"][platform]
+        print(f"\\n=== {guide['platform']}发布指南 ===")
+        
+        print("\\n📋 准备工作:")
+        for step in guide.get("preparation", []):
+            print(f"  {step}")
+        
+        print("\\n🚀 上传步骤:")
+        for i, step in enumerate(guide.get("upload_steps", []), 1):
+            print(f"  {step}")
+        
+        print("\\n💡 优化建议:")
+        for tip in guide.get("optimization_tips", []):
+            print(f"  • {tip}")
+        
+        print("\\n⏰ 发布时间建议:")
+        for suggestion in guide.get("timing_suggestions", []):
+            print(f"  • {suggestion}")
+        
+        print("\\n⚠️ 常见问题:")
+        for issue in guide.get("common_issues", []):
+            print(f"  • {issue}")
+    else:
+        print(f"未找到平台: {platform}")
+
+def main():
+    metadata = load_metadata()
+    
+    print("=" * 60)
+    print("社交媒体发布辅助系统")
+    print("=" * 60)
+    
+    print(f"\\n📁 发布包目录: {Path(__file__).parent}")
+    print(f"🎬 视频文件: {metadata['video_info']['name']}")
+    print(f"📝 标题: {metadata['video_info']['title']}")
+    print(f"📋 描述: {metadata['video_info']['description'][:100]}...")
+    print(f"🏷️ 标签: {', '.join(metadata['video_info']['tags'])}")
+    
+    print(f"\\n🎯 支持平台 ({len(metadata['platform_guides'])}个):")
+    for platform_code, guide in metadata['platform_guides'].items():
+        print(f"  • {guide['platform']} ({platform_code})")
+    
+    print("\\n📋 快速开始:")
+    quick_start = metadata['quick_start']
+    print(f"  预计总时间: {quick_start['total_estimated_time']}")
+    print(f"  推荐顺序: {', '.join(quick_start['recommended_order'])}")
+    
+    while True:
+        print("\\n" + "=" * 60)
+        print("选择操作:")
+        print("  1. 查看所有平台发布指南")
+        print("  2. 查看特定平台指南")
+        print("  3. 标记已完成平台")
+        print("  4. 生成发布报告")
+        print("  5. 退出")
+        
+        choice = input("\\n请输入选项 (1-5): ").strip()
+        
+        if choice == "1":
+            for platform in metadata['platform_guides'].keys():
+                show_platform_guide(metadata, platform)
+                input("\\n按回车继续...")
+        
+        elif choice == "2":
+            platforms = list(metadata['platform_guides'].keys())
+            print("\\n可用平台:", ", ".join(platforms))
+            selected = input("请输入平台代码: ").strip()
+            if selected in platforms:
+                show_platform_guide(metadata, selected)
+            else:
+                print("无效的平台代码")
+        
+        elif choice == "3":
+            # 记录完成状态
+            completed_path = Path(__file__).parent / "completed.json"
+            if not completed_path.exists():
+                completed = {}
+            else:
+                with open(completed_path, "r", encoding="utf-8") as f:
+                    completed = json.load(f)
+            
+            platform = input("请输入已完成的平台代码: ").strip()
+            if platform in metadata['platform_guides']:
+                completed[platform] = {
+                    "completed_at": f"{datetime.now().isoformat()}",
+                    "status": "done"
+                }
+                with open(completed_path, "w", encoding="utf-8") as f:
+                    json.dump(completed, f, indent=2, ensure_ascii=False)
+                print(f"已标记 {platform} 为完成")
+            else:
+                print("无效的平台代码")
+        
+        elif choice == "4":
+            # 生成发布报告
+            report_path = Path(__file__).parent / "publish_report.md"
+            with open(report_path, "w", encoding="utf-8") as f:
+                f.write(f"# 发布报告\\n")
+                f.write(f"生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\\n\\n")
+                
+                f.write("## 视频信息\\n")
+                f.write(f"- 标题: {metadata['video_info']['title']}\\n")
+                f.write(f"- 描述: {metadata['video_info']['description']}\\n")
+                f.write(f"- 标签: {', '.join(metadata['video_info']['tags'])}")
+                
+                f.write("\\n\\n## 发布状态\\n")
+                f.write("| 平台 | 状态 | 完成时间 |\\n")
+                f.write("|------|------|----------|\\n")
+                
+                completed_path = Path(__file__).parent / "completed.json"
+                if completed_path.exists():
+                    with open(completed_path, "r", encoding="utf-8") as cf:
+                        completed = json.load(cf)
+                    
+                    for platform in metadata['platform_guides'].keys():
+                        status = completed.get(platform, {}).get("status", "pending")
+                        time = completed.get(platform, {}).get("completed_at", "")
+                        f.write(f"| {metadata['platform_guides'][platform]['platform']} | {status} | {time} |\\n")
+                
+                else:
+                    for platform, guide in metadata['platform_guides'].items():
+                        f.write(f"| {guide['platform']} | pending | |\\n")
+            
+            print(f"发布报告已生成: {report_path}")
+        
+        elif choice == "5":
+            print("退出系统")
+            break
+        
+        else:
+            print("无效选项")
+
+if __name__ == "__main__":
+    main()
+"""
+        
+        script_path = output_dir / "publish_assistant.py"
+        with open(script_path, "w", encoding="utf-8") as f:
+            f.write(script_content)
+        
+        # 设置执行权限
+        os.chmod(script_path, 0o755)
+        
+        return script_path
+    
+    def auto_publish_to_douyin(
+        self,
+        video_path: str,
+        title: str,
+        description: str,
+        tags: List[str] = None,
+        cookies: Optional[Dict[str, str]] = None
+    ) -> Dict[str, Any]:
+        """
+        尝试自动发布到抖音（实验性功能）
+        
+        注意：抖音的API限制非常严格，这只是一个概念验证
+        
+        Args:
+            video_path: 视频文件路径
+            title: 标题
+            description: 描述
+            tags: 标签
+            cookies: 登录cookies
+            
+        Returns:
+            发布结果
+        """
+        if not self.driver:
+            self.init_driver()
+        
+        if not self.driver:
+            return {
+                "success": False,
+                "error": "Selenium驱动未初始化",
+                "manual_guide": "请使用手动发布模式"
+            }
+        
+        try:
+            logger.info("尝试自动发布到抖音（实验性功能）")
+            
+            # 访问抖音创作服务平台
+            self.driver.get("https://creator.douyin.com/")
+            time.sleep(3)
+            
+            # 检查是否已登录
+            if "login" in self.driver.current_url:
+                return {
+                    "success": False,
+                    "error": "需要登录抖音账号",
+                    "manual_guide": "请先登录抖音创作服务平台"
+                }
+            
+            # 查找发布按钮
+            try:
+                publish_btn = WebDriverWait(self.driver, 10).until(
+                    EC.element_to_be_clickable((By.XPATH, "//button[contains(text(), '发布')]"))
+                )
+                publish_btn.click()
+                time.sleep(2)
+            except:
+                return {
+                    "success": False,
+                    "error": "找不到发布按钮",
+                    "manual_guide": "请手动点击发布按钮"
+                }
+            
+            # 这是一个概念验证，实际发布需要处理复杂的验证
+            logger.warning("抖音自动发布功能受限，建议使用手动模式")
+            
+            return {
+                "success": False,
+                "error": "自动发布功能受限",
+                "status": "requires_manual",
+                "current_url": self.driver.current_url,
+                "recommendation": "请手动完成剩余步骤"
+            }
+            
+        except Exception as e:
+            logger.error(f"抖音自动发布失败: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "fallback": "请使用手动发布模式"
+            }
+
+
+# 快捷函数
+def create_publish_package(
+    video_path: str,
+    title: str,
+    description: str,
+    tags: List[str] = None,
+    platforms: List[str] = None
+) -> Dict[str, Any]:
+    """
+    快捷函数：创建发布包
+    
+    Args:
+        video_path: 视频路径
+        title: 标题
+        description: 描述
+        tags: 标签
+        platforms: 平台列表
+        
+    Returns:
+        发布包信息
+    """
+    publisher = SocialMediaPublisher()
+    return publisher.prepare_publish_package(
+        video_path=video_path,
+        title=title,
+        description=description,
+        tags=tags,
+        platforms=platforms
+    )

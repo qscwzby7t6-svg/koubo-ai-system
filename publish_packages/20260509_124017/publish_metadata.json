@@ -1,0 +1,155 @@
+{
+  "video_info": {
+    "path": "/workspace/koubo-ai/test_video.mp4",
+    "name": "test_video.mp4",
+    "title": "测试视频标题",
+    "description": "这是一个测试视频的描述文本",
+    "tags": [
+      "测试",
+      "教程",
+      "示例"
+    ],
+    "created_at": "2026-05-09T12:40:17.366743"
+  },
+  "platform_guides": {
+    "douyin": {
+      "platform": "抖音",
+      "platform_code": "douyin",
+      "url": "https://creator.douyin.com",
+      "description_limit": 2000,
+      "tags_limit": 20,
+      "video_formats": [
+        ".mp4",
+        ".mov"
+      ],
+      "max_video_size_mb": 200.0,
+      "recommended_aspect_ratio": "9:16",
+      "optimal_duration_range": [
+        15,
+        300
+      ],
+      "validation": {
+        "valid": true,
+        "platform": "抖音",
+        "file_size_mb": 2.574920654296875e-05,
+        "file_format": ".mp4",
+        "max_size_mb": 200.0
+      },
+      "preparation": [
+        "准备好抖音创作者账号",
+        "确保账号已实名认证",
+        "检查视频是否包含违规内容",
+        "准备封面图（可选）"
+      ],
+      "upload_steps": [
+        "访问抖音创作者平台",
+        "点击'发布视频'",
+        "上传视频文件",
+        "填写标题（建议30字以内）",
+        "填写描述（可添加话题）",
+        "添加标签（建议5-10个）",
+        "选择封面图或使用默认",
+        "设置权限（公开/好友可见）",
+        "点击发布"
+      ],
+      "optimization_tips": [
+        "标题添加热点话题#",
+        "描述中添加互动引导语",
+        "使用热门BGM",
+        "黄金发布时间：19:00-22:00",
+        "添加位置信息增加曝光"
+      ],
+      "timing_suggestions": [
+        "工作日：12:00-13:00，19:00-22:00",
+        "周末：11:00-13:00，19:00-23:00",
+        "避开节假日首尾高峰"
+      ],
+      "common_issues": [
+        "视频审核时间较长（1-24小时）",
+        "描述过长会被截断",
+        "标签过多可能影响推荐",
+        "非原创内容可能被限流"
+      ]
+    },
+    "bilibili": {
+      "platform": "哔哩哔哩",
+      "platform_code": "bilibili",
+      "url": "https://member.bilibili.com/platform/upload",
+      "description_limit": 5000,
+      "tags_limit": 10,
+      "video_formats": [
+        ".mp4",
+        ".flv"
+      ],
+      "max_video_size_mb": 800.0,
+      "recommended_aspect_ratio": "16:9",
+      "optimal_duration_range": [
+        30,
+        600
+      ],
+      "validation": {
+        "valid": true,
+        "platform": "哔哩哔哩",
+        "file_size_mb": 2.574920654296875e-05,
+        "file_format": ".mp4",
+        "max_size_mb": 800.0
+      },
+      "preparation": [
+        "准备好B站UP主账号",
+        "确保账号通过实名认证",
+        "视频添加原创声明",
+        "准备封面图（1146x717像素）"
+      ],
+      "upload_steps": [
+        "访问B站创作中心",
+        "点击'投稿'",
+        "选择'视频投稿'",
+        "上传视频文件",
+        "填写标题（建议60字以内）",
+        "填写详细描述",
+        "添加标签（最多10个）",
+        "选择分区",
+        "上传封面图",
+        "设置发布选项",
+        "点击提交"
+      ],
+      "optimization_tips": [
+        "标题吸引眼球但不过度夸张",
+        "描述详细说明视频内容",
+        "使用热门标签增加曝光",
+        "封面图清晰有吸引力",
+        "互动率很重要（点赞、收藏、评论）"
+      ],
+      "timing_suggestions": [
+        "工作日：18:00-22:00",
+        "周末：11:00-14:00，19:00-23:00",
+        "避开大型活动时间"
+      ],
+      "common_issues": [
+        "审核时间可能较长（1-12小时）",
+        "封面图尺寸要求严格",
+        "标签需要与内容相关",
+        "二次创作需要注明出处"
+      ]
+    }
+  },
+  "quick_start": {
+    "recommended_order": [
+      "douyin",
+      "bilibili",
+      "xiaohongshu",
+      "kuaishou",
+      "wechat_video"
+    ],
+    "total_estimated_time": "30分钟",
+    "tips": [
+      "按照推荐顺序发布",
+      "先发布主要平台（抖音、B站）",
+      "每发布一个平台休息5分钟",
+      "记录发布时间和效果",
+      "使用相同的标题和描述，保持一致性"
+    ]
+  },
+  "output_dir": "publish_packages/20260509_124017",
+  "created_at": "2026-05-09T12:40:17.366899"
+}
