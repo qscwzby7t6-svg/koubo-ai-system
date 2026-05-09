@@ -1,0 +1,36 @@
+# AI口播智能体 - 平板精简依赖
+# 适合ARM架构的平板设备
+
+# Web框架
+fastapi==0.115.0
+uvicorn==0.30.0
+pydantic==2.9.0
+starlette==0.36.3
+
+# 异步支持
+aiofiles==24.1.0
+httpx==0.26.0
+
+# 日志和配置
+loguru==0.7.2
+python-dotenv==1.0.1
+pyyaml==6.0.2
+
+# AI和API
+openai==1.47.0
+requests==2.32.0
+tqdm==4.66.0
+
+# 媒体处理（精简版）
+pydub==0.25.1
+moviepy==1.0.3
+pillow==10.4.0
+
+# 视频下载
+yt-dlp==2023.11.16
+
+# 模板引擎
+jinja2==3.1.2
+
+# 可选：语音合成（本地）
+edge-tts==6.1.9

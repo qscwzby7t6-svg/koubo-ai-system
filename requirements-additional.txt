@@ -1,0 +1,35 @@
+# AI口播智能体 - 商业进化版额外依赖
+
+# 视频下载和音频处理
+yt-dlp==2023.11.16
+pytube==15.0.0
+whisper==1.1.10
+
+# 视频处理增强
+moviepy==1.0.3
+opencv-python==4.8.1.78
+numpy==1.24.3
+
+# API和Web框架（已安装，这里列出用于参考）
+fastapi==0.115.0
+uvicorn==0.30.0
+pydantic==2.9.0
+
+# 异步任务处理
+asyncio-mqtt==0.16.1
+celery==5.3.4
+redis==5.0.1
+
+# 数据库和存储
+sqlalchemy==2.0.23
+alembic==1.12.1
+psycopg2-binary==2.9.9
+
+# 工具库
+tenacity==8.2.3
+cachetools==5.3.2
+httpx==0.26.0
+
+# 前端集成（用于API文档）
+jinja2==3.1.2
+starlette==0.36.3

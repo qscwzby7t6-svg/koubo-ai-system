@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI口播智能体 - 商业管理系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-plus/dist/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 240px;
+            background: linear-gradient(180deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #4a5568;
+            text-align: center;
+        }
+        
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo .icon {
+            color: #4299e1;
+        }
+        
+        .nav-menu {
+            padding: 20px 0;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #cbd5e0;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background-color: #2d3748;
+            color: white;
+        }
+        
+        .nav-item.active {
+            background-color: #2d3748;
+            color: white;
+            border-left-color: #4299e1;
+        }
+        
+        .nav-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .header h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #4299e1;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .stat-content {
+            flex: 1;
+        }
+        
+        .stat-title {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .dashboard-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: #f7fafc;
+            border-radius: 6px;
+            border-left: 4px solid #4299e1;
+        }
+        
+        .task-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+        
+        .task-status.pending { background-color: #ed8936; }
+        .task-status.processing { background-color: #4299e1; }
+        .task-status.completed { background-color: #48bb78; }
+        .task-status.failed { background-color: #f56565; }
+        
+        .task-content {
+            flex: 1;
+        }
+        
+        .task-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .task-meta {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: #4299e1;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3182ce;
+        }
+        
+        .btn-success {
+            background-color: #48bb78;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #38a169;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #cbd5e0;
+            color: #4a5568;
+        }
+        
+        .btn-outline:hover {
+            background-color: #f7fafc;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .pagination-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e0;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .pagination-btn.active {
+            background-color: #4299e1;
+            color: white;
+            border-color: #4299e1;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 600px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-size: 1rem;
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-size: 1rem;
+            background-color: white;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #4299e1;
+            transition: width 0.3s ease;
+        }
+        
+        .alert {
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        
+        .alert-success {
+            background-color: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+        
+        .alert-error {
+            background-color: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+        }
+        
+        .alert-warning {
+            background-color: #feebc8;
+            color: #744210;
+            border: 1px solid #f6ad55;
+        }
+        
+        .alert-info {
+            background-color: #bee3f8;
+            color: #2c5282;
+            border: 1px solid #90cdf4;
+        }
+        
+        .video-preview {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .video-preview img {
+            width: 100%;
+            display: block;
+        }
+        
+        .review-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="app">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="logo">
+                <h1><i class="fas fa-robot icon"></i> AI口播智能体</h1>
+                <p style="font-size: 0.8rem; color: #a0aec0; margin-top: 5px;">商业管理系统 v2.0</p>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="#dashboard" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> 仪表板
+                </a>
+                <a href="#tasks" class="nav-item" data-page="tasks">
+                    <i class="fas fa-tasks"></i> 任务管理
+                </a>
+                <a href="#create-task" class="nav-item" data-page="create-task">
+                    <i class="fas fa-plus-circle"></i> 创建任务
+                </a>
+                <a href="#publish-review" class="nav-item" data-page="publish-review">
+                    <i class="fas fa-check-circle"></i> 发布审核
+                </a>
+                <a href="#settings" class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i> 系统设置
+                </a>
+            </div>
+        </div>
+        
+        <!-- 主要内容区 -->
+        <div class="main-content">
+            <!-- 头部 -->
+            <div class="header">
+                <h2 id="page-title">仪表板</h2>
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div>
+                        <div style="font-weight: 500;">管理员</div>
+                        <div style="font-size: 0.8rem; color: #718096;">admin@koubo.ai</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 页面内容会在JS中动态加载 -->
+            <div id="page-content">
+                <!-- 页面内容由JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 创建任务模态框 -->
+        <div class="modal" id="createTaskModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 style="font-size: 1.3rem; font-weight: 600;">创建新任务</h3>
+                    <button onclick="closeModal('createTaskModal')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #718096;">×</button>
+                </div>
+                <div class="modal-body">
+                    <div id="createTaskForm">
+                        <div class="form-group">
+                            <label class="form-label">任务类型</label>
+                            <select class="form-select" id="taskType">
+                                <option value="extract">从视频提取文案</option>
+                                <option value="rewrite">文案仿写</option>
+                                <option value="video">视频生成</option>
+                                <option value="batch">批量处理</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" id="urlInputGroup">
+                            <label class="form-label">视频链接</label>
+                            <input type="url" class="form-input" id="videoUrl" placeholder="请输入抖音、B站等视频链接">
+                            <div style="font-size: 0.8rem; color: #718096; margin-top: 5px;">支持抖音、B站、YouTube、快手等平台</div>
+                        </div>
+                        
+                        <div class="form-group" id="scriptInputGroup" style="display: none;">
+                            <label class="form-label">口播文案</label>
+                            <textarea class="form-textarea" id="scriptText" placeholder="请输入口播文案内容..."></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">仿写风格</label>
+                                <select class="form-select" id="rewriteStyle">
+                                    <option value="casual">日常口语</option>
+                                    <option value="professional">专业讲解</option>
+                                    <option value="viral">爆款引流</option>
+                                    <option value="educational">知识科普</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">TTS声音</label>
+                                <select class="form-select" id="ttsVoice">
+                                    <option value="zh-CN-XiaoxiaoNeural">女声-晓晓</option>
+                                    <option value="zh-CN-YunxiNeural">男声-云希</option>
+                                    <option value="zh-CN-YunyangNeural">男声-云扬</option>
+                                    <option value="zh-CN-XiaoyiNeural">女声-小艺</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">平台发布</label>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="platformDouyin" checked>
+                                <label for="platformDouyin">抖音</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="platformBilibili" checked>
+                                <label for="platformBilibili">B站</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="platformKuaishou">
+                                <label for="platformKuaishou">快手</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">高级选项</label>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="autoRewrite" checked>
+                                <label for="autoRewrite">自动语义仿写</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="addSubtitles" checked>
+                                <label for="addSubtitles">添加字幕</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="addBGM" checked>
+                                <label for="addBGM">添加背景音乐</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal('createTaskModal')">取消</button>
+                    <button class="btn btn-primary" onclick="submitTask()">创建任务</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 任务详情模态框 -->
+        <div class="modal" id="taskDetailModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 style="font-size: 1.3rem; font-weight: 600;" id="taskDetailTitle">任务详情</h3>
+                    <button onclick="closeModal('taskDetailModal')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #718096;">×</button>
+                </div>
+                <div class="modal-body">
+                    <div id="taskDetailContent">
+                        <!-- 任务详情内容由JS动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 发布审核模态框 -->
+        <div class="modal" id="publishReviewModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 style="font-size: 1.3rem; font-weight: 600;">发布内容审核</h3>
+                    <button onclick="closeModal('publishReviewModal')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #718096;">×</button>
+                </div>
+                <div class="modal-body">
+                    <div id="publishReviewContent">
+                        <!-- 审核内容由JS动态生成 -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="rejectPublish()">拒绝发布</button>
+                    <button class="btn btn-success" onclick="approvePublish()">批准发布</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        // API基础URL
+        const API_BASE_URL = 'http://localhost:8000';
+        
+        // 模拟数据
+        const mockData = {
+            stats: {
+                totalTasks: 128,
+                completedTasks: 89,
+                pendingTasks: 15,
+                failedTasks: 24
+            },
+            recentTasks: [
+                { id: 'task_001', title: '从抖音视频提取文案', status: 'completed', progress: 100, created: '2023-12-01 14:30', type: 'extract' },
+                { id: 'task_002', title: '科技类文案仿写', status: 'processing', progress: 65, created: '2023-12-01 15:45', type: 'rewrite' },
+                { id: 'task_003', title: '生成健身教程视频', status: 'pending', progress: 0, created: '2023-12-01 16:20', type: 'video' },
+                { id: 'task_004', title: '批量处理10个视频', status: 'failed', progress: 30, created: '2023-12-01 17:10', type: 'batch' }
+            ],
+            pendingReviews: [
+                { id: 'review_001', title: 'AI技术未来趋势分析', platform: 'douyin', duration: '2:15', created: '2023-11-30' },
+                { id: 'review_002', title: 'Python编程入门教程', platform: 'bilibili', duration: '5:30', created: '2023-12-01' }
+            ]
+        };
+        
+        // Vue应用
+        const { createApp, ref, computed, onMounted } = Vue;
+        
+        const app = createApp({
+            setup() {
+                // 响应式数据
+                const currentPage = ref('dashboard');
+                const tasks = ref(mockData.recentTasks);
+                const stats = ref(mockData.stats);
+                const pendingReviews = ref(mockData.pendingReviews);
+                const isLoading = ref(false);
+                const alertMessage = ref(null);
+                const alertType = ref('info');
+                
+                // 计算属性
+                const completedPercentage = computed(() => {
+                    return Math.round((stats.value.completedTasks / stats.value.totalTasks) * 100);
+                });
+                
+                // 方法
+                const showAlert = (message, type = 'info') => {
+                    alertMessage.value = message;
+                    alertType.value = type;
+                    setTimeout(() => {
+                        alertMessage.value = null;
+                    }, 5000);
+                };
+                
+                const changePage = (page) => {
+                    currentPage.value = page;
+                    updatePageTitle(page);
+                    loadPageContent(page);
+                };
+                
+                const updatePageTitle = (page) => {
+                    const titles = {
+                        'dashboard': '仪表板',
+                        'tasks': '任务管理',
+                        'create-task': '创建任务',
+                        'publish-review': '发布审核',
+                        'settings': '系统设置'
+                    };
+                    document.getElementById('page-title').textContent = titles[page] || 'AI口播智能体';
+                };
+                
+                const loadPageContent = async (page) => {
+                    const pageContent = document.getElementById('page-content');
+                    
+                    switch(page) {
+                        case 'dashboard':
+                            pageContent.innerHTML = generateDashboardContent();
+                            break;
+                        case 'tasks':
+                            pageContent.innerHTML = generateTasksContent();
+                            break;
+                        case 'create-task':
+                            pageContent.innerHTML = generateCreateTaskContent();
+                            break;
+                        case 'publish-review':
+                            pageContent.innerHTML = generatePublishReviewContent();
+                            break;
+                        case 'settings':
+                            pageContent.innerHTML = generateSettingsContent();
+                            break;
+                    }
+                };
+                
+                const generateDashboardContent = () => {
+                    return `
+                        <div class="stats-cards">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background-color: #4299e1; color: white;">
+                                    <i class="fas fa-tasks"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-title">总任务数</div>
+                                    <div class="stat-value">${stats.value.totalTasks}</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background-color: #48bb78; color: white;">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-title">已完成</div>
+                                    <div class="stat-value">${stats.value.completedTasks} (${completedPercentage.value}%)</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background-color: #ed8936; color: white;">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-title">进行中</div>
+                                    <div class="stat-value">${stats.value.pendingTasks}</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background-color: #f56565; color: white;">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-title">失败任务</div>
+                                    <div class="stat-value">${stats.value.failedTasks}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-section">
+                            <div class="section-header">
+                                <h3>最近任务</h3>
+                                <button class="btn btn-outline btn-sm" onclick="app.changePage('tasks')">查看全部</button>
+                            </div>
+                            <div class="task-list">
+                                ${tasks.value.map(task => `
+                                    <div class="task-item">
+                                        <div class="task-status ${task.status}"></div>
+                                        <div class="task-content">
+                                            <div class="task-title">${task.title}</div>
+                                            <div class="task-meta">
+                                                ${task.created} • ${task.type === 'extract' ? '提取' : task.type === 'rewrite' ? '仿写' : task.type === 'video' ? '视频生成' : '批量处理'}
+                                            </div>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: ${task.progress}%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="task-actions">
+                                            <button class="btn btn-outline btn-sm" onclick="viewTaskDetail('${task.id}')">详情</button>
+                                            ${task.status === 'processing' ? '<button class="btn btn-outline btn-sm" onclick="cancelTask(\'' + task.id + '\')">取消</button>' : ''}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-section">
+                            <div class="section-header">
+                                <h3>待审核内容</h3>
+                                <button class="btn btn-outline btn-sm" onclick="app.changePage('publish-review')">查看全部</button>
+                            </div>
+                            ${pendingReviews.value.length > 0 ? `
+                                <div class="task-list">
+                                    ${pendingReviews.value.map(review => `
+                                        <div class="task-item">
+                                            <div class="task-content">
+                                                <div class="task-title">${review.title}</div>
+                                                <div class="task-meta">
+                                                    平台: ${review.platform === 'douyin' ? '抖音' : 'B站'} • 时长: ${review.duration} • 创建时间: ${review.created}
+                                                </div>
+                                            </div>
+                                            <div class="task-actions">
+                                                <button class="btn btn-outline btn-sm" onclick="previewVideo('${review.id}')">预览</button>
+                                                <button class="btn btn-primary btn-sm" onclick="reviewPublish('${review.id}')">审核</button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : '<p style="color: #718096; text-align: center; padding: 20px;">暂无待审核内容</p>'}
+                        </div>
+                    `;
+                };
+                
+                const generateTasksContent = () => {
+                    return `
+                        <div class="dashboard-section">
+                            <div class="section-header">
+                                <h3>所有任务</h3>
+                                <div>
+                                    <button class="btn btn-outline btn-sm" onclick="refreshTasks()">刷新</button>
+                                    <button class="btn btn-primary btn-sm" onclick="openCreateTaskModal()" style="margin-left: 10px;">创建任务</button>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                                    <button class="btn btn-outline btn-sm active">全部</button>
+                                    <button class="btn btn-outline btn-sm">进行中</button>
+                                    <button class="btn btn-outline btn-sm">已完成</button>
+                                    <button class="btn btn-outline btn-sm">已失败</button>
+                                </div>
+                                
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <input type="text" placeholder="搜索任务..." style="flex: 1; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 4px;">
+                                    <button class="btn btn-outline btn-sm">搜索</button>
+                                </div>
+                            </div>
+                            
+                            <div class="task-list">
+                                ${tasks.value.map(task => `
+                                    <div class="task-item">
+                                        <div class="task-status ${task.status}"></div>
+                                        <div class="task-content">
+                                            <div class="task-title">${task.title}</div>
+                                            <div class="task-meta">
+                                                ID: ${task.id} • ${task.created} • ${task.type === 'extract' ? '提取' : task.type === 'rewrite' ? '仿写' : task.type === 'video' ? '视频生成' : '批量处理'}
+                                            </div>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: ${task.progress}%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="task-actions">
+                                            <button class="btn btn-outline btn-sm" onclick="viewTaskDetail('${task.id}')">详情</button>
+                                            ${task.status === 'processing' ? '<button class="btn btn-outline btn-sm" onclick="cancelTask(\'' + task.id + '\')">取消</button>' : ''}
+                                            ${task.status === 'completed' ? '<button class="btn btn-outline btn-sm" onclick="downloadResult(\'' + task.id + '\')">下载</button>' : ''}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            <div class="pagination">
+                                <div class="pagination-btn active">1</div>
+                                <div class="pagination-btn">2</div>
+                                <div class="pagination-btn">3</div>
+                                <div class="pagination-btn">...</div>
+                                <div class="pagination-btn">10</div>
+                            </div>
+                        </div>
+                    `;
+                };
+                
+                const generateCreateTaskContent = () => {
+                    return `
+                        <div class="dashboard-section">
+                            <div class="section-header">
+                                <h3>创建新任务</h3>
+                            </div>
+                            
+                            <div style="max-width: 600px; margin: 0 auto;">
+                                <div style="margin-bottom: 30px;">
+                                    <h4 style="margin-bottom: 15px; color: #2d3748;">选择任务类型</h4>
+                                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                                        <div class="task-type-card" data-type="extract" onclick="selectTaskType('extract')" style="border: 2px solid #4299e1; border-radius: 8px; padding: 20px; text-align: center; cursor: pointer;">
+                                            <div style="font-size: 2rem; color: #4299e1; margin-bottom: 10px;">
+                                                <i class="fas fa-video"></i>
+                                            </div>
+                                            <h5 style="margin-bottom: 5px;">从视频提取文案</h5>
+                                            <p style="font-size: 0.9rem; color: #718096;">从抖音、B站等视频自动提取口播文案</p>
+                                        </div>
+                                        <div class="task-type-card" data-type="rewrite" onclick="selectTaskType('rewrite')" style="border: 2px solid #cbd5e0; border-radius: 8px; padding: 20px; text-align: center; cursor: pointer;">
+                                            <div style="font-size: 2rem; color: #48bb78; margin-bottom: 10px;">
+                                                <i class="fas fa-edit"></i>
+                                            </div>
+                                            <h5 style="margin-bottom: 5px;">文案仿写</h5>
+                                            <p style="font-size: 0.9rem; color: #718096;">基于已有文案进行语义级仿写</p>
+                                        </div>
+                                        <div class="task-type-card" data-type="video" onclick="selectTaskType('video')" style="border: 2px solid #cbd5e0; border-radius: 8px; padding: 20px; text-align: center; cursor: pointer;">
+                                            <div style="font-size: 2rem; color: #ed8936; margin-bottom: 10px;">
+                                                <i class="fas fa-film"></i>
+                                            </div>
+                                            <h5 style="margin-bottom: 5px;">视频生成</h5>
+                                            <p style="font-size: 0.9rem; color: #718096;">从文案生成完整口播视频</p>
+                                        </div>
+                                        <div class="task-type-card" data-type="batch" onclick="selectTaskType('batch')" style="border: 2px solid #cbd5e0; border-radius: 8px; padding: 20px; text-align: center; cursor: pointer;">
+                                            <div style="font-size: 2rem; color: #9f7aea; margin-bottom: 10px;">
+                                                <i class="fas fa-layer-group"></i>
+                                            </div>
+                                            <h5 style="margin-bottom: 5px;">批量处理</h5>
+                                            <p style="font-size: 0.9rem; color: #718096;">批量处理多个视频或文案</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div id="taskFormContainer">
+                                    <p style="text-align: center; color: #718096; padding: 40px 0;">请选择任务类型以继续</p>
+                                </div>
+                                
+                                <div style="text-align: center; margin-top: 30px;">
+                                    <button class="btn btn-primary" onclick="openCreateTaskModal()" style="padding: 12px 30px;">快速创建任务</button>
+                                    <p style="font-size: 0.9rem; color: #718096; margin-top: 10px;">或使用快速创建模式</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                };
+                
+                const generatePublishReviewContent = () => {
+                    return `
+                        <div class="dashboard-section">
+                            <div class="section-header">
+                                <h3>发布内容审核</h3>
+                                <div>
+                                    <button class="btn btn-outline btn-sm" onclick="refreshReviews()">刷新</button>
+                                </div>
+                            </div>
+                            
+                            ${pendingReviews.value.length > 0 ? `
+                                <div class="task-list">
+                                    ${pendingReviews.value.map(review => `
+                                        <div class="task-item">
+                                            <div class="task-content">
+                                                <div class="task-title">${review.title}</div>
+                                                <div class="task-meta">
+                                                    平台: ${review.platform === 'douyin' ? '抖音' : 'B站'} • 时长: ${review.duration} • 创建时间: ${review.created}
+                                                </div>
+                                                <div style="margin-top: 10px;">
+                                                    <div style="display: inline-block; background-color: #edf2f7; color: #4a5568; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; margin-right: 5px;">待审核</div>
+                                                    <div style="display: inline-block; background-color: #e6fffa; color: #234e52; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem;">自动质检通过</div>
+                                                </div>
+                                            </div>
+                                            <div class="task-actions">
+                                                <button class="btn btn-outline btn-sm" onclick="previewVideo('${review.id}')">预览视频</button>
+                                                <button class="btn btn-outline btn-sm" onclick="viewScript('${review.id}')">查看文案</button>
+                                                <button class="btn btn-primary btn-sm" onclick="reviewPublish('${review.id}')">开始审核</button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                
+                                <div style="margin-top: 30px; padding: 20px; background-color: #f7fafc; border-radius: 6px;">
+                                    <h4 style="margin-bottom: 10px; color: #2d3748;">审核指南</h4>
+                                    <ul style="color: #4a5568; line-height: 1.6;">
+                                        <li>检查视频内容是否符合平台规定</li>
+                                        <li>确认文案没有敏感词或违规内容</li>
+                                        <li>检查视频画质和音频质量</li>
+                                        <li>验证字幕准确性</li>
+                                        <li>确保背景音乐版权合规</li>
+                                    </ul>
+                                </div>
+                            ` : '<p style="color: #718096; text-align: center; padding: 40px;">暂无待审核内容</p>'}
+                        </div>
+                    `;
+                };
+                
+                const generateSettingsContent = () => {
+                    return `
+                        <div class="dashboard-section">
+                            <div class="section-header">
+                                <h3>系统设置</h3>
+                            </div>
+                            
+                            <div style="max-width: 800px;">
+                                <div style="margin-bottom: 30px;">
+                                    <h4 style="margin-bottom: 15px; color: #2d3748;">API配置</h4>
+                                    <div class="form-group">
+                                        <label class="form-label">DeepSeek API密钥</label>
+                                        <input type="password" class="form-input" value="sk-9c295...30aa">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">百度TTS API密钥</label>
+                                        <input type="password" class="form-input" value="XJ9fmQBG...MB2c">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">HeyGen API密钥</label>
+                                        <input type="password" class="form-input" placeholder="请输入HeyGen API密钥">
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-bottom: 30px;">
+                                    <h4 style="margin-bottom: 15px; color: #2d3748;">平台设置</h4>
+                                    <div class="form-group">
+                                        <label class="form-label">默认发布平台</label>
+                                        <div class="form-checkbox">
+                                            <input type="checkbox" id="defaultDouyin" checked>
+                                            <label for="defaultDouyin">抖音</label>
+                                        </div>
+                                        <div class="form-checkbox">
+                                            <input type="checkbox" id="defaultBilibili" checked>
+                                            <label for="defaultBilibili">B站</label>
+                                        </div>
+                                        <div class="form-checkbox">
+                                            <input type="checkbox" id="defaultKuaishou">
+                                            <label for="defaultKuaishou">快手</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-bottom: 30px;">
+                                    <h4 style="margin-bottom: 15px; color: #2d3748">视频设置</h4>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label class="form-label">默认视频分辨率</label>
+                                            <select class="form-select">
+                                                <option>1080p (1920×1080)</option>
+                                                <option>720p (1280×720)</option>
+                                                <option>540p (960×540)</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">默认视频时长</label>
+                                            <select class="form-select">
+                                                <option>15秒</option>
+                                                <option selected>30秒</option>
+                                                <option>60秒</option>
+                                                <option>90秒</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div style="text-align: right;">
+                                    <button class="btn btn-outline" style="margin-right: 10px;">重置</button>
+                                    <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                };
+                
+                // 初始化
+                onMounted(() => {
+                    // 初始化页面
+                    loadPageContent(currentPage.value);
+                    
+                    // 绑定导航点击事件
+                    document.querySelectorAll('.nav-item').forEach(item => {
+                        item.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            const page = item.getAttribute('data-page');
+                            changePage(page);
+                            
+                            // 更新活动状态
+                            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                            item.classList.add('active');
+                        });
+                    });
+                    
+                    // 初始化任务类型选择
+                    const taskTypeSelect = document.getElementById('taskType');
+                    if (taskTypeSelect) {
+                        taskTypeSelect.addEventListener('change', function() {
+                            const urlGroup = document.getElementById('urlInputGroup');
+                            const scriptGroup = document.getElementById('scriptInputGroup');
+                            
+                            if (this.value === 'extract' || this.value === 'batch') {
+                                urlGroup.style.display = 'block';
+                                scriptGroup.style.display = 'none';
+                            } else {
+                                urlGroup.style.display = 'none';
+                                scriptGroup.style.display = 'block';
+                            }
+                        });
+                    }
+                });
+                
+                return {
+                    currentPage,
+                    tasks,
+                    stats,
+                    pendingReviews,
+                    isLoading,
+                    alertMessage,
+                    alertType,
+                    completedPercentage,
+                    showAlert,
+                    changePage,
+                    updatePageTitle,
+                    loadPageContent,
+                    generateDashboardContent,
+                    generateTasksContent,
+                    generateCreateTaskContent,
+                    generatePublishReviewContent,
+                    generateSettingsContent
+                };
+            }
+        });
+        
+        // 全局函数
+        window.app = app;
+        
+        function openCreateTaskModal() {
+            document.getElementById('createTaskModal').classList.add('active');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        function submitTask() {
+            const taskType = document.getElementById('taskType').value;
+            const videoUrl = document.getElementById('videoUrl').value;
+            const scriptText = document.getElementById('scriptText').value;
+            const rewriteStyle = document.getElementById('rewriteStyle').value;
+            const ttsVoice = document.getElementById('ttsVoice').value;
+            
+            if ((taskType === 'extract' || taskType === 'batch') && !videoUrl) {
+                alert('请输入视频链接');
+                return;
+            }
+            
+            if ((taskType === 'rewrite' || taskType === 'video') && !scriptText.trim()) {
+                alert('请输入文案内容');
+                return;
+            }
+            
+            // 模拟API调用
+            showAlert('任务创建成功，已加入处理队列', 'success');
+            closeModal('createTaskModal');
+            
+            // 刷新任务列表
+            setTimeout(() => {
+                if (app.currentPage === 'tasks' || app.currentPage === 'dashboard') {
+                    app.loadPageContent(app.currentPage);
+                }
+            }, 1000);
+        }
+        
+        function selectTaskType(type) {
+            const cards = document.querySelectorAll('.task-type-card');
+            cards.forEach(card => {
+                card.style.borderColor = '#cbd5e0';
+            });
+            
+            const selectedCard = document.querySelector(`.task-type-card[data-type="${type}"]`);
+            selectedCard.style.borderColor = '#4299e1';
+            
+            const formContainer = document.getElementById('taskFormContainer');
+            
+            let formHtml = '';
+            switch(type) {
+                case 'extract':
+                    formHtml = `
+                        <h4 style="margin-bottom: 15px; color: #2d3748;">从视频提取文案</h4>
+                        <div class="form-group">
+                            <label class="form-label">视频链接</label>
+                            <input type="url" class="form-input" placeholder="请输入抖音、B站等视频链接">
+                            <div style="font-size: 0.8rem; color: #718096; margin-top: 5px;">支持抖音、B站、YouTube、快手等平台</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">仿写风格</label>
+                            <select class="form-select">
+                                <option value="casual">日常口语</option>
+                                <option value="professional">专业讲解</option>
+                                <option value="viral">爆款引流</option>
+                                <option value="educational">知识科普</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">平台发布</label>
+                            <div style="display: flex; gap: 15px;">
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="platform1" checked>
+                                    <label for="platform1">抖音</label>
+                                </div>
+                                <div class="form-checkbox">
+                                    <input type="checkbox" id="platform2" checked>
+                                    <label for="platform2">B站</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 30px;">
+                            <button class="btn btn-primary" onclick="submitExtractTask()">开始提取</button>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'rewrite':
+                    formHtml = `
+                        <h4 style="margin-bottom: 15px; color: #2d3748;">文案仿写</h4>
+                        <div class="form-group">
+                            <label class="form-label">原始文案</label>
+                            <textarea class="form-textarea" placeholder="请输入要仿写的文案内容..." rows="5"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">目标风格</label>
+                            <select class="form-select">
+                                <option value="casual">日常口语</option>
+                                <option value="professional">专业讲解</option>
+                                <option value="viral">爆款引流</option>
+                                <option value="educational">知识科普</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">高级选项</label>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="keepStructure" checked>
+                                <label for="keepStructure">保持原结构</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="addKeywords">
+                                <label for="addKeywords">添加热门关键词</label>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 30px;">
+                            <button class="btn btn-primary" onclick="submitRewriteTask()">开始仿写</button>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'video':
+                    formHtml = `
+                        <h4 style="margin-bottom: 15px; color: #2d3748;">视频生成</h4>
+                        <div class="form-group">
+                            <label class="form-label">口播文案</label>
+                            <textarea class="form-textarea" placeholder="请输入口播文案..." rows="5"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">TTS声音</label>
+                                <select class="form-select">
+                                    <option value="zh-CN-XiaoxiaoNeural">女声-晓晓</option>
+                                    <option value="zh-CN-YunxiNeural">男声-云希</option>
+                                    <option value="zh-CN-YunyangNeural">男声-云扬</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">视频风格</label>
+                                <select class="form-select">
+                                    <option value="tech">科技感</option>
+                                    <option value="educational">知识类</option>
+                                    <option value="lifestyle">生活方式</option>
+                                    <option value="entertainment">娱乐</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">视频选项</label>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="addSubs" checked>
+                                <label for="addSubs">添加字幕</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="addMusic" checked>
+                                <label for="addMusic">添加背景音乐</label>
+                            </div>
+                            <div class="form-checkbox">
+                                <input type="checkbox" id="addWatermark">
+                                <label for="addWatermark">添加水印</label>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 30px;">
+                            <button class="btn btn-primary" onclick="submitVideoTask()">生成视频</button>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'batch':
+                    formHtml = `
+                        <h4 style="margin-bottom: 15px; color: #2d3748;">批量处理</h4>
+                        <div class="form-group">
+                            <label class="form-label">批量处理文件</label>
+                            <div style="border: 2px dashed #cbd5e0; border-radius: 6px; padding: 30px; text-align: center;">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: #a0aec0; margin-bottom: 10px;"></i>
+                                <p>拖放文件到这里，或点击选择文件</p>
+                                <p style="font-size: 0.9rem; color: #718096; margin-top: 5px;">支持.txt、.csv文件，每行一个视频链接</p>
+                                <button class="btn btn-outline" style="margin-top: 15px;">选择文件</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">处理模板</label>
+                            <select class="form-select">
+                                <option value="extract_only">仅提取文案</option>
+                                <option value="extract_and_rewrite">提取并仿写</option>
+                                <option value="full_pipeline">完整流程（提取+仿写+视频）</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">并发数量</label>
+                            <select class="form-select">
+                                <option value="1">1个任务</option>
+                                <option value="3" selected>3个任务</option>
+                                <option value="5">5个任务</option>
+                                <option value="10">10个任务</option>
+                            </select>
+                        </div>
+                        <div style="text-align: center; margin-top: 30px;">
+                            <button class="btn btn-primary" onclick="submitBatchTask()">开始批量处理</button>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            formContainer.innerHTML = formHtml;
+        }
+        
+        function submitExtractTask() {
+            showAlert('视频提取任务已创建', 'success');
+        }
+        
+        function submitRewriteTask() {
+            showAlert('文案仿写任务已创建', 'success');
+        }
+        
+        function submitVideoTask() {
+            showAlert('视频生成任务已创建', 'success');
+        }
+        
+        function submitBatchTask() {
+            showAlert('批量处理任务已创建', 'success');
+        }
+        
+        function viewTaskDetail(taskId) {
+            // 模拟获取任务详情
+            const task = mockData.recentTasks.find(t => t.id === taskId) || {
+                id: taskId,
+                title: '示例任务',
+                status: 'completed',
+                progress: 100,
+                created: '2023-12-01 14:30',
+                type: 'extract',
+                details: {
+                    originalUrl: 'https://www.douyin.com/video/123456',
+                    extractedScript: '这是一段从视频中提取的示例文案...',
+                    rewriteStyle: 'casual',
+                    platforms: ['douyin', 'bilibili'],
+                    duration: '2:15',
+                    fileSize: '45.2 MB'
+                }
+            };
+            
+            const modalContent = document.getElementById('taskDetailContent');
+            modalContent.innerHTML = `
+                <div>
+                    <h4 style="margin-bottom: 15px; color: #2d3748;">${task.title}</h4>
+                    <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+                        <div>
+                            <div style="font-size: 0.9rem; color: #718096;">状态</div>
+                            <div style="display: inline-block; background-color: ${task.status === 'completed' ? '#c6f6d5' : task.status === 'processing' ? '#bee3f8' : task.status === 'failed' ? '#fed7d7' : '#feebc8'}; color: ${task.status === 'completed' ? '#22543d' : task.status === 'processing' ? '#2c5282' : task.status === 'failed' ? '#742a2a' : '#744210'}; padding: 3px 8px; border-radius: 4px; font-size: 0.9rem;">
+                                ${task.status === 'completed' ? '已完成' : task.status === 'processing' ? '进行中' : task.status === 'failed' ? '已失败' : '待处理'}
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.9rem; color: #718096;">进度</div>
+                            <div style="font-weight: 500;">${task.progress}%</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.9rem; color: #718096;">创建时间</div>
+                            <div style="font-weight: 500;">${task.created}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${task.progress}%"></div>
+                    </div>
+                    
+                    <div style="margin-top: 30px;">
+                        <h5 style="margin-bottom: 10px; color: #4a5568;">任务详情</h5>
+                        <div style="background-color: #f7fafc; padding: 15px; border-radius: 6px;">
+                            <div style="margin-bottom: 10px;"><strong>原始链接:</strong> ${task.details?.originalUrl || 'N/A'}</div>
+                            <div style="margin-bottom: 10px;"><strong>处理类型:</strong> ${task.type === 'extract' ? '视频提取' : task.type === 'rewrite' ? '文案仿写' : task.type === 'video' ? '视频生成' : '批量处理'}</div>
+                            <div style="margin-bottom: 10px;"><strong>仿写风格:</strong> ${task.details?.rewriteStyle || '日常口语'}</div>
+                            <div style="margin-bottom: 10px;"><strong>目标平台:</strong> ${(task.details?.platforms || ['douyin']).map(p => p === 'douyin' ? '抖音' : 'B站').join(', ')}</div>
+                            ${task.details?.duration ? `<div style="margin-bottom: 10px;"><strong>视频时长:</strong> ${task.details.duration}</div>` : ''}
+                            ${task.details?.fileSize ? `<div style="margin-bottom: 10px;"><strong>文件大小:</strong> ${task.details.fileSize}</div>` : ''}
+                        </div>
+                    </div>
+                    
+                    ${task.details?.extractedScript ? `
+                        <div style="margin-top: 20px;">
+                            <h5 style="margin-bottom: 10px; color: #4a5568;">提取的文案</h5>
+                            <div style="background-color: #f7fafc; padding: 15px; border-radius: 6px; max-height: 200px; overflow-y: auto;">
+                                ${task.details.extractedScript}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div style="margin-top: 20px; text-align: center;">
+                        ${task.status === 'completed' ? '<button class="btn btn-primary" onclick="downloadTaskResult(\'' + taskId + '\')">下载结果</button>' : ''}
+                        <button class="btn btn-outline" style="margin-left: 10px;" onclick="closeModal(\'taskDetailModal\')">关闭</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('taskDetailTitle').textContent = `任务详情 - ${taskId}`;
+            document.getElementById('taskDetailModal').classList.add('active');
+        }
+        
+        function reviewPublish(reviewId) {
+            const review = mockData.pendingReviews.find(r => r.id === reviewId) || {
+                id: reviewId,
+                title: '示例审核内容',
+                platform: 'douyin',
+                duration: '2:15',
+                created: '2023-12-01'
+            };
+            
+            const modalContent = document.getElementById('publishReviewContent');
+            modalContent.innerHTML = `
+                <div>
+                    <h4 style="margin-bottom: 15px; color: #2d3748;">${review.title}</h4>
+                    
+                    <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+                        <div>
+                            <div style="font-size: 0.9rem; color: #718096;">平台</div>
+                            <div style="font-weight: 500;">${review.platform === 'douyin' ? '抖音' : 'B站'}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.9rem; color: #718096;">时长</div>
+                            <div style="font-weight: 500;">${review.duration}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.9rem; color: #718096;">创建时间</div>
+                            <div style="font-weight: 500;">${review.created}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="video-preview">
+                        <img src="https://via.placeholder.com/300x169/4299e1/ffffff?text=视频预览" alt="视频预览">
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <h5 style="margin-bottom: 10px; color: #4a5568;">视频文案</h5>
+                        <div style="background-color: #f7fafc; padding: 15px; border-radius: 6px; max-height: 150px; overflow-y: auto;">
+                            人工智能技术正在改变我们的工作方式。掌握AI工具已经成为职场竞争力的核心。本视频将为你解析AI如何提升工作效率，优化工作流程，并分享实用的AI工具和学习路径。无论你是职场新人还是资深专家，拥抱AI都将帮助你抢占先机。
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <h5 style="margin-bottom: 10px; color: #4a5568;">自动质检结果</h5>
+                        <div style="background-color: #e6fffa; padding: 15px; border-radius: 6px;">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                                <i class="fas fa-check-circle" style="color: #48bb78;"></i>
+                                <span>无敏感词检测</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                                <i class="fas fa-check-circle" style="color: #48bb78;"></i>
+                                <span>视频画质合格 (1080p)</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                                <i class="fas fa-check-circle" style="color: #48bb78;"></i>
+                                <span>音频清晰度达标</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-check-circle" style="color: #48bb78;"></i>
+                                <span>字幕准确性 >95%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <h5 style="margin-bottom: 10px; color: #4a5568;">审核意见</h5>
+                        <textarea class="form-textarea" placeholder="请输入审核意见（可选）..." rows="3"></textarea>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('publishReviewModal').classList.add('active');
+        }
+        
+        function approvePublish() {
+            showAlert('内容已批准发布', 'success');
+            closeModal('publishReviewModal');
+        }
+        
+        function rejectPublish() {
+            showAlert('内容已拒绝发布', 'warning');
+            closeModal('publishReviewModal');
+        }
+        
+        function previewVideo(reviewId) {
+            alert(`预览视频 ${reviewId}`);
+        }
+        
+        function viewScript(reviewId) {
+            alert(`查看文案 ${reviewId}`);
+        }
+        
+        function cancelTask(taskId) {
+            if (confirm('确定要取消这个任务吗？')) {
+                showAlert(`任务 ${taskId} 已取消`, 'info');
+                // 这里可以添加实际的API调用
+            }
+        }
+        
+        function downloadResult(taskId) {
+            showAlert(`开始下载任务 ${taskId} 的结果`, 'success');
+        }
+        
+        function downloadTaskResult(taskId) {
+            showAlert(`下载任务 ${taskId} 的结果`, 'success');
+            closeModal('taskDetailModal');
+        }
+        
+        function refreshTasks() {
+            showAlert('任务列表已刷新', 'info');
+        }
+        
+        function refreshReviews() {
+            showAlert('审核列表已刷新', 'info');
+        }
+        
+        function saveSettings() {
+            showAlert('系统设置已保存', 'success');
+        }
+        
+        function showAlert(message, type) {
+            if (window.app && window.app.showAlert) {
+                window.app.showAlert(message, type);
+            } else {
+                alert(message);
+            }
+        }
+        
+        // 挂载Vue应用
+        app.mount('#app');
+    </script>
+</body>
+</html>

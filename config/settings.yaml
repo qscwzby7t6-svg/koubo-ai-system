@@ -1,0 +1,56 @@
+# AI口播智能体 - 配置设置（商业API优先版）
+
+# LLM配置
+llm:
+  provider: "deepseek"
+  model: "deepseek-chat"
+  base_url: "https://api.deepseek.com"
+  max_tokens: 2048
+  temperature: 0.7
+
+# 语音合成配置
+tts:
+  provider: "baidu"
+  model: "zh-CN-XiaoxiaoNeural"
+  default_voice: "zh-CN-XiaoxiaoNeural"
+  speed: 1.0
+
+# 数字人配置
+avatar:
+  provider: "heygen"
+  default_avatar_id: ""
+  dimension: "720x1280"
+
+# 视频配置
+video:
+  fps: 30
+  codec: "libx264"
+  crf: 23
+  resolution: "720x1280"
+
+# 字幕配置
+subtitle:
+  font_size: 36
+  font_color: "white"
+  position: "bottom"
+  margin_bottom: 80
+
+# 发布配置
+publish:
+  mode: "semi_auto"
+  platforms:
+    - douyin
+    - bilibili
+
+# 系统配置
+system:
+  log_level: "INFO"
+  temp_dir: "/tmp/koubo_ai"
+  max_workers: 2
+  timeout: 300
+
+# 默认标签
+default_tags:
+  - "AI口播"
+  - "数字人"
+  - "短视频"

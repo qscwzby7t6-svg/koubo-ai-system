@@ -1,0 +1,28 @@
+# Web框架
+fastapi==0.115.0
+uvicorn==0.30.0
+pydantic==2.9.0
+
+# 日志
+loguru==0.7.2
+
+# LLM调用
+openai==1.47.0
+
+# 音频处理
+pydub==0.25.1
+soundfile==0.12.1
+
+# 视频处理
+moviepy==1.0.3
+pillow==10.4.0
+
+# 工具库
+requests==2.32.0
+pyyaml==6.0.2
+tqdm==4.66.0
+python-dotenv==1.0.1
+aiofiles==24.1.0
+
+# TTS降级方案
+edge-tts==6.1.9
