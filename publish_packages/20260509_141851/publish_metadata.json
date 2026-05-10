@@ -1,0 +1,274 @@
+{
+  "video_info": {
+    "path": "/workspace/koubo-ai/test_results/new_link_test_20260509_141840/pipeline_output/test_video.mp4",
+    "name": "test_video.mp4",
+    "title": "乡村田园教小学生走太空步 | 街舞教学第二季",
+    "description": "MJ朱校长在乡村田园教小学生跳街舞，太空步教学第二季，孩子们学得很认真！",
+    "tags": [
+      "太空步",
+      "街舞",
+      "乡村教育",
+      "舞蹈教学",
+      "小学生"
+    ],
+    "created_at": "2026-05-09T14:18:51.407124"
+  },
+  "platform_guides": {
+    "douyin": {
+      "platform": "抖音",
+      "platform_code": "douyin",
+      "url": "https://creator.douyin.com",
+      "description_limit": 2000,
+      "tags_limit": 20,
+      "video_formats": [
+        ".mp4",
+        ".mov"
+      ],
+      "max_video_size_mb": 200.0,
+      "recommended_aspect_ratio": "9:16",
+      "optimal_duration_range": [
+        15,
+        300
+      ],
+      "validation": {
+        "valid": true,
+        "platform": "抖音",
+        "file_size_mb": 4.673004150390625e-05,
+        "file_format": ".mp4",
+        "max_size_mb": 200.0
+      },
+      "preparation": [
+        "准备好抖音创作者账号",
+        "确保账号已实名认证",
+        "检查视频是否包含违规内容",
+        "准备封面图（可选）"
+      ],
+      "upload_steps": [
+        "访问抖音创作者平台",
+        "点击'发布视频'",
+        "上传视频文件",
+        "填写标题（建议30字以内）",
+        "填写描述（可添加话题）",
+        "添加标签（建议5-10个）",
+        "选择封面图或使用默认",
+        "设置权限（公开/好友可见）",
+        "点击发布"
+      ],
+      "optimization_tips": [
+        "标题添加热点话题#",
+        "描述中添加互动引导语",
+        "使用热门BGM",
+        "黄金发布时间：19:00-22:00",
+        "添加位置信息增加曝光"
+      ],
+      "timing_suggestions": [
+        "工作日：12:00-13:00，19:00-22:00",
+        "周末：11:00-13:00，19:00-23:00",
+        "避开节假日首尾高峰"
+      ],
+      "common_issues": [
+        "视频审核时间较长（1-24小时）",
+        "描述过长会被截断",
+        "标签过多可能影响推荐",
+        "非原创内容可能被限流"
+      ]
+    },
+    "bilibili": {
+      "platform": "哔哩哔哩",
+      "platform_code": "bilibili",
+      "url": "https://member.bilibili.com/platform/upload",
+      "description_limit": 5000,
+      "tags_limit": 10,
+      "video_formats": [
+        ".mp4",
+        ".flv"
+      ],
+      "max_video_size_mb": 800.0,
+      "recommended_aspect_ratio": "16:9",
+      "optimal_duration_range": [
+        30,
+        600
+      ],
+      "validation": {
+        "valid": true,
+        "platform": "哔哩哔哩",
+        "file_size_mb": 4.673004150390625e-05,
+        "file_format": ".mp4",
+        "max_size_mb": 800.0
+      },
+      "preparation": [
+        "准备好B站UP主账号",
+        "确保账号通过实名认证",
+        "视频添加原创声明",
+        "准备封面图（1146x717像素）"
+      ],
+      "upload_steps": [
+        "访问B站创作中心",
+        "点击'投稿'",
+        "选择'视频投稿'",
+        "上传视频文件",
+        "填写标题（建议60字以内）",
+        "填写详细描述",
+        "添加标签（最多10个）",
+        "选择分区",
+        "上传封面图",
+        "设置发布选项",
+        "点击提交"
+      ],
+      "optimization_tips": [
+        "标题吸引眼球但不过度夸张",
+        "描述详细说明视频内容",
+        "使用热门标签增加曝光",
+        "封面图清晰有吸引力",
+        "互动率很重要（点赞、收藏、评论）"
+      ],
+      "timing_suggestions": [
+        "工作日：18:00-22:00",
+        "周末：11:00-14:00，19:00-23:00",
+        "避开大型活动时间"
+      ],
+      "common_issues": [
+        "审核时间可能较长（1-12小时）",
+        "封面图尺寸要求严格",
+        "标签需要与内容相关",
+        "二次创作需要注明出处"
+      ]
+    },
+    "xiaohongshu": {
+      "platform": "小红书",
+      "platform_code": "xiaohongshu",
+      "url": "https://creator.xiaohongshu.com",
+      "description_limit": 1000,
+      "tags_limit": 5,
+      "video_formats": [
+        ".mp4"
+      ],
+      "max_video_size_mb": 100.0,
+      "recommended_aspect_ratio": "3:4",
+      "optimal_duration_range": [
+        15,
+        180
+      ],
+      "validation": {
+        "valid": true,
+        "platform": "小红书",
+        "file_size_mb": 4.673004150390625e-05,
+        "file_format": ".mp4",
+        "max_size_mb": 100.0
+      },
+      "preparation": [
+        "准备好小红书创作者账号",
+        "账号定位与内容垂直",
+        "准备多张封面图（3:4比例）",
+        "内容符合社区规范"
+      ],
+      "upload_steps": [
+        "访问小红书创作者中心",
+        "点击'发布笔记'",
+        "上传视频或图片",
+        "添加标题（建议20字以内）",
+        "填写详细描述",
+        "添加标签（最多5个）",
+        "选择分类",
+        "设置发布选项",
+        "点击发布"
+      ],
+      "optimization_tips": [
+        "标题简洁有吸引力",
+        "描述详细有实用价值",
+        "使用热门话题标签",
+        "封面图美观有质感",
+        "互动引导很重要"
+      ],
+      "timing_suggestions": [
+        "工作日：12:00-14:00，19:00-22:00",
+        "周末：10:00-12:00，20:00-23:00",
+        "避开发布高峰期"
+      ],
+      "common_issues": [
+        "审核相对严格",
+        "商业推广需要报备",
+        "内容需要高质量",
+        "互动率影响推荐"
+      ]
+    },
+    "kuaishou": {
+      "platform": "快手",
+      "platform_code": "kuaishou",
+      "url": "https://cp.kuaishou.com",
+      "description_limit": 500,
+      "tags_limit": 15,
+      "video_formats": [
+        ".mp4",
+        ".mov"
+      ],
+      "max_video_size_mb": 300.0,
+      "recommended_aspect_ratio": "9:16",
+      "optimal_duration_range": [
+        15,
+        300
+      ],
+      "validation": {
+        "valid": true,
+        "platform": "快手",
+        "file_size_mb": 4.673004150390625e-05,
+        "file_format": ".mp4",
+        "max_size_mb": 300.0
+      },
+      "preparation": [
+        "准备好快手创作者账号",
+        "账号有基础粉丝",
+        "内容符合平台调性",
+        "准备封面图"
+      ],
+      "upload_steps": [
+        "访问快手创作者平台",
+        "点击'发布作品'",
+        "上传视频文件",
+        "填写标题",
+        "添加描述",
+        "选择封面",
+        "添加话题标签",
+        "设置可见性",
+        "点击发布"
+      ],
+      "optimization_tips": [
+        "标题口语化接地气",
+        "使用快手热门音乐",
+        "添加地理位置",
+        "参与热门话题",
+        "早期互动很重要"
+      ],
+      "timing_suggestions": [
+        "任何时间均可",
+        "避开深夜时段",
+        "工作日晚上效果更好"
+      ],
+      "common_issues": [
+        "审核时间不稳定",
+        "封面图很重要",
+        "标题不宜过长",
+        "内容需要真实接地气"
+      ]
+    }
+  },
+  "quick_start": {
+    "recommended_order": [
+      "douyin",
+      "bilibili",
+      "xiaohongshu",
+      "kuaishou",
+      "wechat_video"
+    ],
+    "total_estimated_time": "60分钟",
+    "tips": [
+      "按照推荐顺序发布",
+      "先发布主要平台（抖音、B站）",
+      "每发布一个平台休息5分钟",
+      "记录发布时间和效果",
+      "使用相同的标题和描述，保持一致性"
+    ]
+  },
+  "output_dir": "publish_packages/20260509_141851",
+  "created_at": "2026-05-09T14:18:51.407337"
+}

@@ -1,0 +1,63 @@
+{
+  "mode": "development",
+  "output_dir": "./outputs/hyperframes",
+  "temp_dir": "./temp/hyperframes",
+  "log_level": "INFO",
+  "hyperframes_path": "/workspace/hyperframes-integration",
+  "video_use_enabled": false,
+  "wav2lip_enabled": false,
+  "hyperframes_enabled": true,
+  "cache_enabled": true,
+  "parallel_processing": true,
+  "quality": "high",
+  "max_video_duration": 300,
+  "supported_formats": ["mp4", "mov", "webm"],
+  "default_resolution": "1920x1080",
+  
+  "skills": {
+    "hyperframes": {
+      "enabled": true,
+      "base_dir": "/workspace/hyperframes-integration/skills"
+    },
+    "hyperframes-cli": {
+      "enabled": true,
+      "path": "/workspace/hyperframes-integration/packages/cli/dist/cli.js"
+    }
+  },
+  
+  "templates": {
+    "default_style": "general",
+    "styles": {
+      "general": {
+        "bg_color": "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+        "text_color": "white",
+        "highlight_color": "#FFD700"
+      },
+      "corporate": {
+        "bg_color": "#1a365d",
+        "text_color": "#f7fafc",
+        "highlight_color": "#4299e1"
+      },
+      "creative": {
+        "bg_color": "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+        "text_color": "#2d3748",
+        "highlight_color": "#2d3748"
+      }
+    }
+  },
+  
+  "rendering": {
+    "frame_rate": 30,
+    "bitrate": "8000k",
+    "codec": "libx264",
+    "pixel_format": "yuv420p",
+    "preset": "medium",
+    "timeout": 600
+  },
+  
+  "performance": {
+    "max_concurrent_renderers": 2,
+    "memory_limit_mb": 2048,
+    "cpu_usage_limit": 0.8
+  }
+}

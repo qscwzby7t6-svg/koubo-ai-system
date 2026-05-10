@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "video_id": "7597802507888401114",
+  "original_url": "https://v.douyin.com/Pizs-DswPvU/",
+  "parsed_url": "https://www.douyin.com/video/7597802507888401114",
+  "method_used": "mock_parser",
+  "needs_enhancement": true,
+  "metadata": {
+    "title": "请允许一切发生",
+    "description": "我允许一切发生，一切发生终将有利于我",
+    "author": "红丽",
+    "duration": 25,
+    "create_time": "2024-02-06",
+    "like_count": 15000,
+    "comment_count": 2300,
+    "share_count": 4500,
+    "cover_url": "https://example.com/cover.jpg",
+    "video_url": "https://example.com/video.mp4",
+    "tags": [
+      "心灵成长",
+      "情感",
+      "正能量",
+      "心理学"
+    ]
+  }
+}

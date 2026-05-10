@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>请允许一切发生</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            background-color: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: #2d3748;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%)
+        }
+        
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px;
+        }
+        
+        .title {
+            font-size: 84px;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            line-height: 1.2;
+        }
+        
+        .subtitle {
+            font-size: 42px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+        
+        .content {
+            font-size: 32px;
+            max-width: 1400px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+        
+        .highlight {
+            color: #2d3748;
+            font-weight: bold;
+        }
+        
+        /* Animation keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .title[data-start="0"] {
+            animation: fadeIn 1.5s ease-out;
+        }
+        
+        .subtitle[data-start="1.5"] {
+            animation: fadeIn 1.2s ease-out;
+        }
+        
+        .content[data-start="2.7"] {
+            animation: fadeIn 1.8s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="scene">
+        <div class="container">
+            <h1 class="title" data-start="0" data-duration="1.5">
+                请允许一切发生
+            </h1>
+            <div class="subtitle" data-start="1.5" data-duration="1.2">
+                我允许一切发生，一切发生终将有利于我
+            </div>
+            <div class="content" data-start="2.7" data-duration="2.5">
+                <span class="highlight">HyperFrames</span> 视频渲染引擎 - 专为AI Agent设计
+                <br>
+                支持动态数据绑定和动画效果
+            </div>
+        </div>
+    </div>
+</body>
+</html>

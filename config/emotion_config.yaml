@@ -1,0 +1,228 @@
+# 情感匹配视频生成系统配置
+# 版本: 3.0.0
+# 描述: AI口播智能体情感匹配视频生成配置文件
+
+# 音乐配比配置（必须满足总和为1.0）
+music_ratio:
+  piano: 0.1        # 钢琴曲 10%
+  symphony: 0.1     # 交响乐 10%
+  happy_pop: 0.6    # 开心流行音乐 60%
+  neutral: 0.1      # 中性音乐 10%
+  sad: 0.1          # 悲伤音乐 10%
+
+# 视频配比配置（必须满足总和为1.0）
+video_ratio:
+  happy_funny: 0.7  # 开心搞笑视频 70%
+  unhappy: 0.15     # 不开心视频 15%
+  neutral: 0.15     # 中性视频 15%
+
+# 情感映射配置
+emotion_mapping:
+  # 情感到视频类别映射
+  video_category:
+    悲伤: unhappy
+    开心: happy_funny
+    中性: neutral
+    激励: happy_funny  # 激励类用开心视频
+    紧张: unhappy      # 紧张类用不开心视频
+    未知: neutral      # 未知情感用中性视频
+
+  # 情感到音乐类型映射
+  music_type:
+    悲伤: sad
+    开心: happy_pop
+    中性: neutral
+    激励: symphony
+    紧张: piano
+    未知: neutral
+
+# 多人物对话配置
+dialogue_config:
+  max_speakers: 2                    # 最大说话者数量
+  min_sentence_length: 3             # 最短句子长度（字符）
+  max_sentence_length: 200           # 最长句子长度（字符）
+  complete_meaning_threshold: 50     # 完整意思合并阈值（字符）
+  pause_between_speakers: 0.1        # 说话者间暂停时间（秒）
+
+# 口型同步配置
+lip_sync_config:
+  enabled: true                      # 启用口型同步
+  sync_tolerance: 0.1                # 同步容差（秒）
+  face_detection_threshold: 0.5      # 人脸检测阈值
+  output_fps: 25                     # 输出帧率
+  max_video_duration: 300            # 最大视频时长（秒）
+  
+  # Wav2Lip模型配置
+  wav2lip:
+    model_dir: "/workspace/koubo-ai/models/wav2lip"
+    checkpoint: "wav2lip.pth"
+    gan_checkpoint: "wav2lip_gan.pth"
+    face_detection_checkpoint: "face_detection.pth"
+
+# 字幕配置
+subtitle_config:
+  font_name: "SimHei"                # 字体
+  font_size: 48                      # 字体大小
+  font_color: "white"                # 字体颜色
+  background_color: "black"          # 背景颜色
+  background_opacity: 0.5            # 背景透明度
+  position: "bottom"                 # 字幕位置
+  margin: 10                         # 边距
+  outline_width: 2                   # 描边宽度
+  outline_color: "black"             # 描边颜色
+  
+  # 时间轴配置
+  timing:
+    min_display_time: 1.0            # 最小显示时间（秒）
+    max_display_time: 5.0            # 最大显示时间（秒）
+    chars_per_second: 3              # 每秒显示字符数
+    fade_duration: 0.3               # 淡入淡出时长（秒）
+
+# 背景音乐配置
+bgm_config:
+  volume_level: 0.3                  # BGM音量（0.0-1.0）
+  main_audio_volume: 1.0             # 主音频音量
+  mix_method: "amix"                 # 混音方法
+  fade_in_duration: 1.0              # 淡入时长（秒）
+  fade_out_duration: 2.0             # 淡出时长（秒）
+  loop_if_shorter: true              # 如果BGM较短则循环
+
+# 语音合成配置
+tts_config:
+  provider: "baidu"                  # TTS提供商
+  language: "zh"                     # 语言
+  speed: 5                           # 语速（0-15）
+  pitch: 5                           # 音调（0-15）
+  volume: 5                          # 音量（0-15）
+  person: 0                          # 发音人（0-4）
+  
+  # 语速映射（字/分钟 到 TTS速度参数）
+  speed_mapping:
+    slow: 3                          # 120字/分钟
+    normal: 5                        # 150字/分钟
+    fast: 7                          # 180字/分钟
+
+# 视频处理配置
+video_processing:
+  resolution:                        # 分辨率
+    width: 1920
+    height: 1080
+  
+  fps: 30                            # 帧率
+  codec: "libx264"                   # 视频编码
+  audio_codec: "aac"                 # 音频编码
+  audio_sample_rate: 44100           # 音频采样率
+  audio_bitrate: "128k"              # 音频比特率
+  
+  # 质量预设
+  quality_presets:
+    low:
+      crf: 28
+      preset: "ultrafast"
+    medium:
+      crf: 23
+      preset: "fast"
+    high:
+      crf: 18
+      preset: "medium"
+
+# 情感分析配置
+emotion_analysis:
+  methods:                           # 分析方法
+    - "keyword"                      # 关键词匹配
+    - "snow_nlp"                     # SnowNLP分析
+    - "rule_based"                   # 基于规则
+    - "pattern_matching"             # 模式匹配
+  
+  # 情感强度阈值
+  intensity_thresholds:
+    low: 0.3
+    medium: 0.6
+    high: 0.8
+  
+  # 置信度阈值
+  confidence_threshold: 0.7
+
+# 文件路径配置
+paths:
+  base_dir: "/workspace/koubo-ai"
+  data_dir: "data"
+  outputs_dir: "outputs"
+  models_dir: "models"
+  
+  # 音乐目录
+  music:
+    base: "data/music"
+    piano: "data/music/piano"
+    symphony: "data/music/symphony"
+    happy_pop: "data/music/happy_pop"
+    neutral: "data/music/neutral"
+    sad: "data/music/sad"
+  
+  # 视频目录
+  videos:
+    base: "data/videos"
+    happy_funny: "data/videos/happy_funny"
+    unhappy: "data/videos/unhappy"
+    neutral: "data/videos/neutral"
+  
+  # 临时目录
+  temp: "temp"
+
+# 抖音采集配置（简化版）
+douyin_collection:
+  enabled: false                     # 暂时禁用，需要完整实现
+  max_videos_per_category: 1000      # 每个类别最大视频数
+  min_video_duration: 5              # 最短视频时长（秒）
+  max_video_duration: 60             # 最长视频时长（秒）
+  
+  # 视频要求
+  requirements:
+    must_have_people: true           # 必须带人物
+    must_have_audio: true            # 必须有音频
+    min_resolution: "640x360"        # 最低分辨率
+    max_file_size_mb: 100            # 最大文件大小（MB）
+
+# 日志配置
+logging:
+  level: "INFO"                      # 日志级别
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  date_format: "%Y-%m-%d %H:%M:%S"
+  max_file_size_mb: 10               # 日志文件最大大小（MB）
+  backup_count: 5                    # 备份文件数量
+  
+  # 日志文件路径
+  file_path: "logs/emotion_system.log"
+
+# 性能配置
+performance:
+  max_concurrent_tasks: 4            # 最大并发任务数
+  max_video_processing_time: 300     # 最大视频处理时间（秒）
+  enable_caching: true               # 启用缓存
+  cache_ttl_seconds: 3600            # 缓存TTL（秒）
+  
+  # 资源限制
+  resource_limits:
+    max_memory_mb: 2048              # 最大内存使用（MB）
+    max_cpu_percent: 80              # 最大CPU使用率（%）
+
+# 测试配置
+testing:
+  enable_test_mode: false            # 启用测试模式
+  sample_scripts:                    # 测试脚本示例
+    - "今天天气真好，心情特别愉快！"
+    - "听到这个消息，我感到非常伤心和难过。"
+    - "这是一个关于人工智能技术的介绍视频。"
+    - "加油！只要你努力，就一定能成功！"
+  
+  # 测试视频和音频
+  test_video: "test_data/sample_video.mp4"
+  test_audio: "test_data/sample_audio.wav"
+
+# 版本信息
+version:
+  major: 3
+  minor: 0
+  patch: 0
+  name: "情感匹配视频生成商业版"
+  description: "AI口播智能体 - 集成情感分析、音乐配比、视频配比、口型同步功能"

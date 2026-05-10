@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "video_id": "7630505714880133107",
+  "original_url": "https://v.douyin.com/jxInV52JS8g/",
+  "parsed_url": "https://www.douyin.com/video/7630505714880133107?previous_page=app_code_link",
+  "metadata": {
+    "title": "视频_7630505714880133107",
+    "author": {
+      "nickname": "未知作者",
+      "uid": "",
+      "unique_id": ""
+    },
+    "statistics": {
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "views": 0,
+      "collects": 0
+    },
+    "video_details": {
+      "duration": 30,
+      "resolution": "1080x1920",
+      "cover_url": "",
+      "play_urls": []
+    },
+    "hashtags": []
+  },
+  "method_used": "_parse_with_webpage",
+  "platform": "douyin"
+}

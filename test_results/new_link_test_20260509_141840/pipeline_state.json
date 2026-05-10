@@ -1,0 +1,62 @@
+{
+  "success": true,
+  "input_url": "https://v.douyin.com/jxInV52JS8g/",
+  "parse_result": {
+    "success": true,
+    "video_id": "7630505714880133107",
+    "original_url": "https://v.douyin.com/jxInV52JS8g/",
+    "parsed_url": "https://www.douyin.com/video/7630505714880133107?previous_page=app_code_link",
+    "metadata": {
+      "title": "éªè¯ç ä¸­é´é¡µ",
+      "description": "抖音视频: éªè¯ç ä¸­é´é¡µ...",
+      "author": {
+        "nickname": "未知作者",
+        "uid": "",
+        "unique_id": ""
+      },
+      "statistics": {
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "views": 0,
+        "collects": 0
+      },
+      "video_details": {
+        "duration": 30,
+        "resolution": "1080x1920",
+        "cover_url": "",
+        "play_urls": []
+      },
+      "hashtags": [
+        "323332;"
+      ]
+    },
+    "method_used": "_parse_with_webpage",
+    "platform": "douyin"
+  },
+  "mock_video_info": {
+    "video_id": "7630505714880133107",
+    "title": "乡村田园教小学生走太空步 | 街舞教学第二季",
+    "description": "MJ朱校长在乡村田园教小学生跳街舞，太空步教学第二季，孩子们学得很认真！",
+    "author": "MJ朱校长（舞道家）",
+    "duration": 45,
+    "tags": [
+      "太空步",
+      "街舞",
+      "乡村教育",
+      "舞蹈教学",
+      "小学生"
+    ],
+    "url": "https://v.douyin.com/jxInV52JS8g/"
+  },
+  "pipeline_dir": "/workspace/koubo-ai/test_results/new_link_test_20260509_141840/pipeline_output",
+  "mock_files": [
+    "original_video.mp4",
+    "transcript.txt",
+    "rewritten_script.txt",
+    "generated_video.mp4",
+    "publish_metadata.json"
+  ],
+  "steps_completed": 6,
+  "timestamp": "2026-05-09T14:18:51.408082"
+}

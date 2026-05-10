@@ -1,0 +1,29 @@
+[
+  {
+    "mode": "template",
+    "input_data": {
+      "title": "心灵成长系列 - 第1集",
+      "description": "接纳自己的不完美",
+      "type": "creative"
+    },
+    "output_path": "./test_outputs/videos/episode_1.mp4"
+  },
+  {
+    "mode": "template",
+    "input_data": {
+      "title": "心灵成长系列 - 第2集",
+      "description": "允许情绪流动",
+      "type": "creative"
+    },
+    "output_path": "./test_outputs/videos/episode_2.mp4"
+  },
+  {
+    "mode": "template",
+    "input_data": {
+      "title": "心灵成长系列 - 第3集",
+      "description": "与过去和解",
+      "type": "creative"
+    },
+    "output_path": "./test_outputs/videos/episode_3.mp4"
+  }
+]
